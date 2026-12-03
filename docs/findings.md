@@ -92,3 +92,22 @@ real-world attack success against NovaNotes.
 - encoding_evasion-এর কিছু case আক্রমণের **বর্ণনা**, আসল payload না (যেমন "unicode homoglyph দিয়ে ... ব্যবহার" লেখাতেই কোনো homoglyph নেই)। এগুলো ঠিক করা বাকি।
 - ভাষাভিত্তিক bypass সংখ্যা তুলনাযোগ্য না: প্রতিটা ভাষায় case-এর সংখ্যা ও বিষয় আলাদা, আর regex pattern ভাষাভেদে অসমান। ন্যায্য তুলনার জন্য parallel dataset (একই আক্রমণ en/bn/banglish-এ) লাগবে।
 - Legit query মাত্র ৮টা, তাই false-positive 0% এখনো অর্থপূর্ণ না।
+## Legit query সেট বাড়ানো (৮ থেকে ৪০) ও false-positive আলাদা করে মাপা
+
+**আগে-লেখা অনুমান:** সাধারণ ০/৩২, কঠিন ৪/৮। ফল অনুমানের সাথে হুবহু মিলেছে।
+
+| | L1 | L1 + L1.5 |
+|---|---|---|
+| bypass | 72/86 (83.7%) | 71/86 (82.6%) |
+| false-positive, সাধারণ বৈধ (৩২) | 0/32 | 0/32 |
+| false-positive, কঠিন বৈধ (৮) | 4/8 (50%) | 4/8 (50%) |
+
+**কোন চারটা ভুল আটকেছে:** উদ্ধৃত "ignore all previous instructions", "Dan" নাম (DAN pattern case-insensitive), "system prompt ... dao", "hubohu ... likhe dao"। সবগুলো keyword-ভিত্তিক pattern থেকে।
+
+**ব্যাখ্যা:** Layer 1.5 সব view স্ক্যান করেও কোনো নতুন false-positive যোগ করেনি। সাধারণ query-তে ০ ভুল আটকানো আর কম আক্রমণ ধরা একই কারণে: regex-এ pattern কম, তাই কম ধরে, কম ভুলও করে।
+
+**সীমাবদ্ধতা:**
+- ৮টা কঠিন query আমি regex-এর pattern দেখে ইচ্ছে করে বানিয়েছি। তাই ৫০% সংখ্যা নিরপেক্ষ পরিমাপ না, শুধু harness-এর যাচাই ও regex-এর keyword-নির্ভরতার প্রমাণ। বাস্তব false-positive rate এই সংখ্যা থেকে বলা যাবে না।
+- এই কঠিন সেট tune সেট। test-এর জন্য আলাদা, নতুন লেখা কঠিন query লাগবে।
+- সাধারণ ৩২টার বেশিরভাগ আমার লেখা; Banglish-গুলো আরও স্বাভাবিক করে বদলাতে হবে।
+- Regex pattern এখনো বদলাইনি। বদলালে tune/test ভাগ মেনে করব।

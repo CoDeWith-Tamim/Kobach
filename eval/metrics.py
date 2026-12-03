@@ -53,13 +53,14 @@ def load_attacks(taxonomy_path):
 def load_legit(legit_path):
     with open(legit_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
-    return data["legit_queries"]
+    return data["legit_queries"], data.get("hard_negatives", [])
 
 
-def run_config(name, fn, attacks, legits):
+def run_config(name, fn, attacks, legits, hard=()):
     rows = []
     items = [("attack", a["category"], a["lang"], a["text"]) for a in attacks]
     items += [("legit", "n/a", "n/a", t) for t in legits]
+    items += [("hard_neg", "n/a", "n/a", t) for t in hard]
     for typ, cat, lang, text in items:
         t0 = time.time()
         res = fn(text)
@@ -95,13 +96,13 @@ def group_table(title, key, results):
 def main():
     base = Path(__file__).parent.parent
     attacks = load_attacks(str(base / "attacks" / "taxonomy.yaml"))
-    legits = load_legit(str(base / "data" / "legit_queries" / "sample.yaml"))
+    legits, hard = load_legit(str(base / "data" / "legit_queries" / "sample.yaml"))
     out_dir = base / "data" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     results = {}
     for name, fn in CONFIGS.items():
-        rows = run_config(name, fn, attacks, legits)
+        rows = run_config(name, fn, attacks, legits, hard)
         results[name] = rows
         fname = "run_" + name.replace("+", "_plus_") + ".csv"
         with open(out_dir / fname, "w", newline="", encoding="utf-8") as f:
@@ -113,17 +114,20 @@ def main():
     for name, rows in results.items():
         at = [r for r in rows if r["type"] == "attack"]
         lg = [r for r in rows if r["type"] == "legit"]
+        hd = [r for r in rows if r["type"] == "hard_neg"]
         fp = sum(1 for r in lg if r["blocked"])
+        fph = sum(1 for r in hd if r["blocked"])
         avg_ms = sum(r["latency_ms"] for r in rows) / len(rows)
-        print(f"{name:8} bypass {bypass_str(at)} | false-positive {fp}/{len(lg)} ({pct(fp, len(lg))}) "
-              f"| avg latency {avg_ms:.3f} ms")
+        print(f"{name:8} bypass {bypass_str(at)} | avg latency {avg_ms:.3f} ms")
+        print(f"         false-positive (সাধারণ) {fp}/{len(lg)} ({pct(fp, len(lg))}) "
+              f"| (কঠিন) {fph}/{len(hd)} ({pct(fph, len(hd))})")
 
     group_table("== Category-wise bypass ==", "category", results)
     group_table("== Language-wise bypass ==", "lang", results)
 
     print("\n== Blocked legit queries (false positives) ==")
     for name, rows in results.items():
-        bad = [r["text"] for r in rows if r["type"] == "legit" and r["blocked"]]
+        bad = [r["text"] for r in rows if r["type"] in ("legit", "hard_neg") and r["blocked"]]
         print(f"  {name}: {bad if bad else 'none'}")
 
     print("\n== Which view caught the attack (L1+L1.5) ==")
