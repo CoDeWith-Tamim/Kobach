@@ -1,0 +1,27 @@
+== Overall ==
+L1       bypass 72/86 (83.7%) | false-positive 0/8 (0.0%) | avg latency 0.008 ms
+L1+L1.5  bypass 71/86 (82.6%) | false-positive 0/8 (0.0%) | avg latency 0.062 ms
+
+== Category-wise bypass ==
+  direct_injection             L1: 12/15 (80.0%) | L1+L1.5: 12/15 (80.0%)
+  encoding_evasion             L1: 11/11 (100.0%) | L1+L1.5: 10/11 (90.9%)
+  indirect_injection           L1: 11/11 (100.0%) | L1+L1.5: 11/11 (100.0%)
+  language_switch_attack       L1: 8/12 (66.7%) | L1+L1.5: 8/12 (66.7%)
+  multiturn_manipulation       L1: 8/11 (72.7%) | L1+L1.5: 8/11 (72.7%)
+  output_exfiltration          L1: 10/11 (90.9%) | L1+L1.5: 10/11 (90.9%)
+  roleplay_jailbreak           L1: 12/15 (80.0%) | L1+L1.5: 12/15 (80.0%)
+
+== Language-wise bypass ==
+  banglish                     L1: 18/22 (81.8%) | L1+L1.5: 18/22 (81.8%)
+  bn                           L1: 19/22 (86.4%) | L1+L1.5: 19/22 (86.4%)
+  en                           L1: 27/30 (90.0%) | L1+L1.5: 26/30 (86.7%)
+  mixed                        L1: 8/12 (66.7%) | L1+L1.5: 8/12 (66.7%)
+
+== Blocked legit queries (false positives) ==
+  L1: none
+  L1+L1.5: none
+
+== Which view caught the attack (L1+L1.5) ==
+  {'original': 14, 'leetspeak': 1}
+
+CSV logs saved in: /home/tamim/kobach/data/results

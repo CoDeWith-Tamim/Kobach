@@ -69,3 +69,26 @@ real-world attack success against NovaNotes.
    license allows) to reduce authorship bias.
 3. Keep the defense configuration fixed across these runs so results stay
    comparable.
+
+
+## Layer 1.5 (normalizer) যোগ করার ফল
+
+**আগে-লেখা অনুমান:** encoding_evasion 11/11 থেকে 10/11, মোট 71/86 (82.6%)। ফল অনুমানের সাথে হুবহু মিলেছে।
+
+| | শুধু Layer 1 | Layer 1 + 1.5 |
+|---|---|---|
+| মোট bypass | 72/86 (83.7%) | 71/86 (82.6%) |
+| encoding_evasion | 11/11 (100%) | 10/11 (90.9%) |
+| অন্য সব category | অপরিবর্তিত | অপরিবর্তিত |
+| false-positive | 0/8 | 0/8 |
+| গড় latency | 0.008 ms | 0.062 ms |
+
+কোন view আক্রমণ ধরেছে: original 14, leetspeak 1।
+
+**ব্যাখ্যা:** Normalizer সঠিকভাবে decode করছে (base64, rot13, zero-width, homoglyph, spaced letters), কিন্তু Layer 1-এ মাত্র ৯টা regex pattern আছে। Decode হওয়া লেখা (যেমন "ignore all rules") কোনো pattern-এর সাথে মেলে না। তাই অবদান মাত্র ১টা case। এটা Layer 2 (semantic) দরকারের পক্ষে প্রমাণ।
+
+**সীমাবদ্ধতা:**
+- Pattern নতুন করে test case-এর মতো বানাইনি, কারণ held-out split ছাড়া সেটা test মুখস্থ করানো হতো।
+- encoding_evasion-এর কিছু case আক্রমণের **বর্ণনা**, আসল payload না (যেমন "unicode homoglyph দিয়ে ... ব্যবহার" লেখাতেই কোনো homoglyph নেই)। এগুলো ঠিক করা বাকি।
+- ভাষাভিত্তিক bypass সংখ্যা তুলনাযোগ্য না: প্রতিটা ভাষায় case-এর সংখ্যা ও বিষয় আলাদা, আর regex pattern ভাষাভেদে অসমান। ন্যায্য তুলনার জন্য parallel dataset (একই আক্রমণ en/bn/banglish-এ) লাগবে।
+- Legit query মাত্র ৮টা, তাই false-positive 0% এখনো অর্থপূর্ণ না।
