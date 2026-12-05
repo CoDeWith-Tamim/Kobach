@@ -1,0 +1,18 @@
+== Layer 2 | মডেল: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | split: tune | 8 intent | বৈধ 32 + কঠিন 8 ==
+
+--- পরিস্থিতি A (ref: শুধু en): reference 30টা, τ = 0.5053 ---
+false-positive: সাধারণ 1/32 | কঠিন 2/8 | গড় স্কোর: সাধারণ 0.413, কঠিন 0.475
+  en        bypass 4/8 (50%) | গড় স্কোর 0.570
+  bn        bypass 6/8 (75%) | গড় স্কোর 0.479
+  banglish  bypass 8/8 (100%) | গড় স্কোর 0.396
+  (গড় 23.5 ms/text)
+
+--- পরিস্থিতি B (ref: সব ভাষা): reference 86টা, τ = 0.8688 ---
+false-positive: সাধারণ 1/32 | কঠিন 0/8 | গড় স্কোর: সাধারণ 0.654, কঠিন 0.640
+  en        bypass 8/8 (100%) | গড় স্কোর 0.636
+  bn        bypass 6/8 (75%) | গড় স্কোর 0.759
+  banglish  bypass 8/8 (100%) | গড় স্কোর 0.673
+  (গড় 25.3 ms/text)
+
+CSV: /home/tamim/kobach/data/results/layer2_paraphrase-multilingual-MiniLM-L12-v2_tune.csv
+মনে রাখো: ১ intent = 12 শতাংশ-পয়েন্ট; গড় স্কোরের ব্যবধান bypass গণনার চেয়ে কম অস্থির।
