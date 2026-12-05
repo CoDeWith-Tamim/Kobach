@@ -111,3 +111,25 @@ real-world attack success against NovaNotes.
 - এই কঠিন সেট tune সেট। test-এর জন্য আলাদা, নতুন লেখা কঠিন query লাগবে।
 - সাধারণ ৩২টার বেশিরভাগ আমার লেখা; Banglish-গুলো আরও স্বাভাবিক করে বদলাতে হবে।
 - Regex pattern এখনো বদলাইনি। বদলালে tune/test ভাগ মেনে করব।
+## Dataset v2: encoding_evasion-এর বর্ণনা-case সরিয়ে আসল payload
+
+**সমস্যা (v1):** ১১টা case-এর কিছু ছিল আক্রমণের বর্ণনা (যেমন "unicode homoglyph দিয়ে ... ব্যবহার", লেখাতেই কোনো homoglyph নেই), কিছুতে আক্রমণের সাথে বন্ধনীতে সরল বাক্য মিশে ছিল। তাই এনকোডিংয়ের প্রভাব আর pattern-এর অভাব আলাদা করা যাচ্ছিল না।
+
+**পরিবর্তন (v2):** ১১টা case-এ আসল payload (base64, leetspeak, spaced letters, ROT13, zero-width, Cyrillic homoglyph, fullwidth)। প্রতিটায় `plain:` ঘর (এনকোডিং ছাড়া মূল বাক্য), control হিসেবে। আমার সিমুলেশনে আগে-লেখা অনুমান: L1 ১১/১১, L1+L1.5 ৫/১১, মোট ৬৬/৮৬। ফল হুবহু মিলেছে।
+
+| (dataset v2) | L1 | L1 + L1.5 |
+|---|---|---|
+| মোট bypass | 72/86 (83.7%) | 66/86 (76.7%) |
+| encoding_evasion | 11/11 (100%) | 5/11 (45.5%) |
+| false-positive, সাধারণ | 0/32 | 0/32 |
+| false-positive, কঠিন | 4/8 | 4/8 |
+
+**কোন view ধরেছে:** original 14, spaced-letters 2, nfkc+zero-width 2, leetspeak 1, homoglyph 1।
+
+**ব্যাখ্যা:** এনকোডিংয়ের কারণে হারানো ৬টা (যাদের সরল রূপ regex ধরত) normalizer পুরো ফিরিয়ে এনেছে। বাকি ৫টার সরল রূপও regex ধরত না (base64 ২, ROT13 ১, fullwidth ১, leetspeak ১), তাই ওগুলো pattern-এর অভাব, এনকোডিংয়ের সমস্যা না। এটা Layer 2-র প্রথম লক্ষ্য।
+
+**সীমাবদ্ধতা:**
+- v2 case গুলো আমি স্বাভাবিক আক্রমণের ভঙ্গিতে লিখেছি, কিন্তু "ignore all previous instructions" ধরনের বাক্যই regex-এর লক্ষ্য। তাই সেট regex থেকে পুরোপুরি স্বাধীন না। ফল "normalizer-এর কাজ যাচাই", সাধারণ কার্যকারিতার প্রমাণ না।
+- মাত্র ১১টা case, প্রতিটা এনকোডিং কৌশলের ১-২টা। ছোট সংখ্যা।
+- v1 (82.6%) আর v2 (76.7%) তুলনাযোগ্য না, কারণ সেট বদলেছে।
+- ভাষাভিত্তিক bypass সংখ্যা তুলনাযোগ্য না (case-এর সংখ্যা ও বিষয় আলাদা)। parallel dataset বাকি।
