@@ -1,3 +1,4 @@
 .venv/
 __pycache__/
 data/results/layer2_stub_*
+data/results/layer2v2_stub_*
